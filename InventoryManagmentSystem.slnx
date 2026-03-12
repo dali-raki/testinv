@@ -1,1 +1,9 @@
-<Solution />
+<Solution>
+  <Folder Name="/App/" />
+  <Folder Name="/Core/" />
+  <Folder Name="/Domains/" />
+  <Folder Name="/Infra/" />
+  <Folder Name="/Portals/" />
+  <Folder Name="/Shared/" />
+  <Folder Name="/UIs/" />
+</Solution>
