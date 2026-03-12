@@ -1,9 +1,14 @@
 <Solution>
+  <Folder Name="/Api/">
+    <Project Path="INV.Api/INV.Api.csproj" Id="71d474df-20a8-430f-97c0-1f56c2204b32" />
+  </Folder>
   <Folder Name="/App/" />
   <Folder Name="/Core/" />
   <Folder Name="/Domains/" />
   <Folder Name="/Infra/" />
-  <Folder Name="/Portals/" />
+  <Folder Name="/Portals/">
+    <Project Path="INV.Client/INV.Client.csproj" Id="7d31c392-f548-4d42-a2f6-a9d0da074e68" />
+  </Folder>
   <Folder Name="/Shared/" />
   <Folder Name="/UIs/" />
 </Solution>
