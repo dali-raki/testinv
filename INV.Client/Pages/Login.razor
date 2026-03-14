@@ -1,0 +1,49 @@
+@page "/login"
+@using INV.App.Users
+@using INV.Client.Authentication
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+
+<h3>Login</h3>
+<button type="button" @onclick="getUserInfo">get data</button>
+<EditForm Model="@loginRequest" OnValidSubmit="login">
+    <InputText @bind-Value="loginRequest.UserName" />
+    <InputText @bind-Value="loginRequest.Password"  />
+    <button type="submit" >Ok</button>
+</EditForm>
+
+
+@code {
+    private UserRequest loginRequest = new();
+    private string? errorMessage;
+
+    private async Task login()
+    {
+        errorMessage = string.Empty;
+
+        var response = await Http.PostAsJsonAsync("api/Auth/login", loginRequest);
+
+        if (response.IsSuccessStatusCode)
+        {
+            if (AuthStateProvider is CookieAuthenticationStateProvider cookieProvider)
+            {
+                await cookieProvider.NotifyUserAuthentication();
+            }
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "Invalid login attempt.";
+        }
+    }
+
+    private async Task getUserInfo()
+    {
+        var response = await Http.GetAsync("api/Auth/user");
+        if (response.IsSuccessStatusCode)
+        {
+             var result = await response.Content.ReadFromJsonAsync<UserInfo>();
+        }
+    }
+}

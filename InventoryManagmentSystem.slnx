@@ -1,11 +1,19 @@
 <Solution>
-  <Folder Name="/Api/">
-    <Project Path="INV.Api/INV.Api.csproj" Id="71d474df-20a8-430f-97c0-1f56c2204b32" />
+  <Folder Name="/Apis/">
+    <Project Path="INV.Api/INV.Api.csproj" />
   </Folder>
-  <Folder Name="/App/" />
-  <Folder Name="/Core/" />
-  <Folder Name="/Domains/" />
-  <Folder Name="/Infra/" />
+  <Folder Name="/App/">
+    <Project Path="INV.App/INV.App.csproj" Id="481aa1d8-bdd5-40d7-9a2d-b7abc6a102a8" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="INV.Core/INV.Core.csproj" Id="c6f29d91-587c-4369-80c4-9052ecdff5f6" />
+  </Folder>
+  <Folder Name="/Domains/">
+    <Project Path="INV.Domain/INV.Domain.csproj" Id="917b2d6a-cf2d-4288-a798-03bc6e93daf3" />
+  </Folder>
+  <Folder Name="/Infra/">
+    <Project Path="INV.Repositorie/INV.Repositorie.csproj" Id="c102d551-ba69-4d79-ab0f-e425051f2c1c" />
+  </Folder>
   <Folder Name="/Portals/">
     <Project Path="INV.Client/INV.Client.csproj" Id="7d31c392-f548-4d42-a2f6-a9d0da074e68" />
   </Folder>
