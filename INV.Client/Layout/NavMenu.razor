@@ -1,39 +1,32 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">INV.Client</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+﻿<nav class="ms-nav">
+    <div class="ms-nav-inner">
+
+        <a class="ms-logo" href="">
+            <div class="logo-ring">
+                <div class="logo-ring-dot"></div>
+                <span class="logo-ring-letter">I</span>
+            </div>
+            <span class="ms-logo-text">Nventory</span>
+        </a>
+        <div class="ms-divider"></div>
+
+        <div class="ms-nav-links">
+            <NavLink class="ms-nav-btn" href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink class="ms-nav-btn" href="counter">Counter</NavLink>
+            <NavLink class="ms-nav-btn" href="weather">Weather</NavLink>
+        </div>
+
+        <div class="ms-nav-right">
+            <div class="ms-search">
+                <svg width="13" height="13" fill="#767676" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.156a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z" />
+                </svg>
+                <input placeholder="Search" />
+            </div>
+            <div class="ms-avatar">Red</div>
+        </div>
+
     </div>
-</div>
+</nav>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
-
-@code {
-    private bool collapseNavMenu = true;
-
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
-    private void ToggleNavMenu()
-    {
-        collapseNavMenu = !collapseNavMenu;
-    }
-}
+@code { }

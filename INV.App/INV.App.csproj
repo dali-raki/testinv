@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MyIds.ErrorHandling" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\INV.Domain\INV.Domain.csproj" />
+    <ProjectReference Include="..\INV.Shared\INV.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

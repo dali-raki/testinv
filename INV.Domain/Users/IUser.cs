@@ -1,4 +1,4 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿namespace INV.Domain.Users;
 
 public interface IUser
 {

@@ -17,6 +17,8 @@
   <Folder Name="/Portals/">
     <Project Path="INV.Client/INV.Client.csproj" Id="7d31c392-f548-4d42-a2f6-a9d0da074e68" />
   </Folder>
-  <Folder Name="/Shared/" />
+  <Folder Name="/Shared/">
+    <Project Path="INV.Shared/INV.Shared.csproj" Id="f75c890f-12a0-4565-b2f5-b3455732f920" />
+  </Folder>
   <Folder Name="/UIs/" />
 </Solution>

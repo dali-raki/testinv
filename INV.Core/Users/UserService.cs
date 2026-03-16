@@ -1,7 +1,14 @@
-﻿using System.Text.RegularExpressions;
+﻿using Ids.Shared.ErrorHandling;
+using INV.App.Historys;
+using INV.App.Users;
+using INV.Domain.Historys;
+using INV.Domain.Users;
+using INV.Repositorie.Users;
+using Microsoft.Extensions.Logging;
+using System.Text.RegularExpressions;
 using System.Transactions;
 
-namespace INV.Api.CodeTemplate;
+namespace INV.Core.Users;
 
 public class UserService(
     IUserStorage userStorage,

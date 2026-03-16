@@ -1,4 +1,4 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿namespace INV.Domain.Users;
 
 public static class UserOperations
 {
@@ -10,4 +10,5 @@ public static class UserOperations
     public const string SetPassword = "User.SetPassword";
     public const string ResetLoginAttempts = "User.ResetLoginAttempts";
     public const string IncrementLoginAttempts = "User.IncrementLoginAttempts";
+    public const string AuthLoggedIn = "Auth.UserLoggedIn";
 }

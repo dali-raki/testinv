@@ -1,14 +1,37 @@
-using Microsoft.AspNetCore.Components.WebAssembly.Http;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.WebAssembly.Http;
 using System.Net;
+using System.Net.Http.Json;
+using System.Runtime.InteropServices;
 
 namespace INV.Client.Authentication;
 
 public class CookieManager(
     IServiceProvider serviceProvider,
-    IHttpClientFactory httpClientFactory) : DelegatingHandler  
+    IHttpClientFactory httpClientFactory) : DelegatingHandler
 {
     private static readonly SemaphoreSlim RefreshLock = new(1, 1);
+
+    private record CheckResponse(bool HasRefresh);
+
+    private async Task<bool> HasRefreshTokenAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient("RefreshClient");
+            var request = new HttpRequestMessage(HttpMethod.Get, "api/Auth/check");
+            request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+            var response = await client.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode) return false;
+            var result = await response.Content
+                .ReadFromJsonAsync<CheckResponse>(cancellationToken);
+            return result?.HasRefresh ?? false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
@@ -17,44 +40,81 @@ public class CookieManager(
             await request.Content.LoadIntoBufferAsync();
 
         request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+
         var response = await base.SendAsync(request, cancellationToken);
 
         bool isRefreshEndpoint = request.RequestUri?.AbsolutePath
             .Contains("api/Auth/refresh", StringComparison.OrdinalIgnoreCase) == true;
+        bool isCheckEndpoint = request.RequestUri?.AbsolutePath
+            .Contains("api/Auth/check", StringComparison.OrdinalIgnoreCase) == true;
+        bool isLoginEndpoint = request.RequestUri?.AbsolutePath
+            .Contains("api/Auth/login", StringComparison.OrdinalIgnoreCase) == true;
 
-        if (response.StatusCode == HttpStatusCode.Unauthorized && !isRefreshEndpoint)
+        bool isBrowser = RuntimeInformation.IsOSPlatform(OSPlatform.Create("BROWSER"));
+
+        if (isBrowser
+            && response.StatusCode == HttpStatusCode.Unauthorized
+            && !isRefreshEndpoint
+            && !isCheckEndpoint
+            && !isLoginEndpoint)
         {
+            bool hasRefresh = await HasRefreshTokenAsync(cancellationToken);
+            if (!hasRefresh)
+            {
+                var ap = serviceProvider.GetService<AuthenticationStateProvider>()
+                    as CookieAuthenticationStateProvider;
+                ap?.MarkUserAsLoggedOut();
+                return response;
+            }
+
             await RefreshLock.WaitAsync(cancellationToken);
             try
             {
                 var refreshClient = httpClientFactory.CreateClient("RefreshClient");
-
                 var refreshRequest = new HttpRequestMessage(
                     HttpMethod.Post, "api/Auth/refresh");
                 refreshRequest.SetBrowserRequestCredentials(
                     BrowserRequestCredentials.Include);
 
-                var refreshResponse = await refreshClient.SendAsync(
-                    refreshRequest, cancellationToken);
+                var refreshResponse = await refreshClient
+                    .SendAsync(refreshRequest, cancellationToken);
 
-                if (refreshResponse.IsSuccessStatusCode)
-                {
-                    if (serviceProvider.GetService<AuthenticationStateProvider>()
-                        is CookieAuthenticationStateProvider authProvider)
-                        await authProvider.NotifyUserAuthentication();
+                var authProvider = serviceProvider
+                    .GetService<AuthenticationStateProvider>()
+                    as CookieAuthenticationStateProvider;
 
-                    response.Dispose();
-                    var retryRequest = await CloneRequest(request);
-                    retryRequest.SetBrowserRequestCredentials(
-                        BrowserRequestCredentials.Include);
-                    return await base.SendAsync(retryRequest, cancellationToken);
-                }
-                else
+                if (!refreshResponse.IsSuccessStatusCode)
                 {
-                    if (serviceProvider.GetService<AuthenticationStateProvider>()
-                        is CookieAuthenticationStateProvider authProvider)
-                        authProvider.MarkUserAsLoggedOut();
+                    authProvider?.MarkUserAsLoggedOut();
+                    return response;
                 }
+
+                if (authProvider != null)
+                    await authProvider.NotifyUserAuthentication();
+
+                response.Dispose();
+
+                var retryRequest = new HttpRequestMessage(
+                    request.Method, request.RequestUri);
+
+                foreach (var header in request.Headers)
+                    retryRequest.Headers
+                        .TryAddWithoutValidation(header.Key, header.Value);
+
+                if (request.Content != null)
+                {
+                    var buffer = await request.Content
+                        .ReadAsByteArrayAsync(cancellationToken);
+                    retryRequest.Content = new ByteArrayContent(buffer);
+                    foreach (var header in request.Content.Headers)
+                        retryRequest.Content.Headers
+                            .TryAddWithoutValidation(header.Key, header.Value);
+                }
+
+                retryRequest.SetBrowserRequestCredentials(
+                    BrowserRequestCredentials.Include);
+
+                return await base.SendAsync(retryRequest, CancellationToken.None);
             }
             finally
             {
@@ -63,25 +123,5 @@ public class CookieManager(
         }
 
         return response;
-    }
-
-    private static async Task<HttpRequestMessage> CloneRequest(HttpRequestMessage request)
-    {
-        var clone = new HttpRequestMessage(request.Method, request.RequestUri);
-
-        foreach (var header in request.Headers)
-            clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
-
-        if (request.Content != null)
-        {
-            var ms = new MemoryStream();
-            await request.Content.CopyToAsync(ms);
-            ms.Position = 0;
-            clone.Content = new StreamContent(ms);
-            foreach (var header in request.Content.Headers)
-                clone.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
-        }
-
-        return clone;
     }
 }

@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\INV.App\INV.App.csproj" />
+    <ProjectReference Include="..\INV.Repositorie\INV.Repositorie.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,4 +1,6 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿using INV.Domain.Historys;
+
+namespace INV.Repositorie.Historys;
 
 public interface IHistoryStorage
 {

@@ -1,4 +1,10 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿using Ids.Shared.ErrorHandling;
+using INV.App.Historys;
+using INV.Domain.Historys;
+using INV.Repositorie.Historys;
+using Microsoft.Extensions.Logging;
+
+namespace INV.Core.Historys;
 
 public class HistoryService(IHistoryStorage historyStorage, ILogger<HistoryService> logger)
     : IHistoryService

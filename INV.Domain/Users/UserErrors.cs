@@ -1,4 +1,6 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿using Ids.Shared.ErrorHandling;
+
+namespace INV.Domain.Users;
 
 public static class UserErrors
 {

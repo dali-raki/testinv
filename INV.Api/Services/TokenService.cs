@@ -9,17 +9,17 @@ namespace INV.Api.Services;
 
 public interface ITokenService
 {
-    (string AccessToken, string RefreshToken) GenerateAccessToken(User user);
+    string GenerateAccessToken(User user);
     string GenerateRefreshToken();
+    bool ValidateAccessToken(string token);
 }
 public class TokenService(IConfiguration configuration) : ITokenService
 {
-    public (string AccessToken, string RefreshToken) GenerateAccessToken(User user)
+    public string GenerateAccessToken(User user)
     {
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName!),
             new Claim(ClaimTypes.Role, user.Email!)
         };
 
@@ -33,15 +33,12 @@ public class TokenService(IConfiguration configuration) : ITokenService
             issuer: configuration["Jwt:Issuer"],
             audience: configuration["Jwt:Audience"],
             claims: claims,
-            expires: DateTime.Now.AddMinutes(1),
+            expires: DateTime.Now.AddSeconds(30),
             signingCredentials: creds
         );
 
-        var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
+        return new JwtSecurityTokenHandler().WriteToken(jwt);
 
-        var refreshToken = GenerateRefreshToken();
-
-        return (accessToken, refreshToken);
     }
 
     public string GenerateRefreshToken()
@@ -52,5 +49,37 @@ public class TokenService(IConfiguration configuration) : ITokenService
         rng.GetBytes(randomBytes);
 
         return Convert.ToBase64String(randomBytes);
+    }
+    public bool ValidateAccessToken(string token)
+    {
+        try
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+
+            var validationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(configuration["Jwt:Key"]
+                    ?? throw new InvalidOperationException("JWT Key not found"))),
+
+                ValidateIssuer = true,
+                ValidIssuer = configuration["Jwt:Issuer"],
+
+                ValidateAudience = true,
+                ValidAudience = configuration["Jwt:Audience"],
+
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            };
+
+            tokenHandler.ValidateToken(token, validationParameters, out _);
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

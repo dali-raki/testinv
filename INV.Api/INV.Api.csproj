@@ -9,12 +9,17 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="MyIds.ErrorHandling" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\INV.App\INV.App.csproj" />
     <ProjectReference Include="..\INV.Domain\INV.Domain.csproj" />
     <ProjectReference Include="..\INV.Repositorie\INV.Repositorie.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="CodeTemplate\" />
   </ItemGroup>
 
 </Project>

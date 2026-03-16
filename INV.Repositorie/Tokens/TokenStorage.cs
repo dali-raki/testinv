@@ -8,7 +8,7 @@ public partial class TokenStorage : ITokenStorage
 {
     private readonly string connectionString = ConnectionStringHelper.ConnectionString;
 
-    public async Task<bool> InsertRefreshToken(RefreshToken token)
+    public async Task<int> InsertRefreshToken(RefreshToken token)
     {
         return await new SqlQuery(insertTokenCommand, connectionString)
                 .AddParameters(
@@ -16,10 +16,10 @@ public partial class TokenStorage : ITokenStorage
                  ("@aToken", token.Token), ("@aExpiryDate", token.ExpiryDate),
                  ("@aIsRevoked", token.IsRevoked), ("@aCreateAt", token.CreatedAt),
                  ("@aReplacedByToken", token.ReplacedByToken))
-                .ExecuteNonQueryAsync() > 0;
+                .ExecuteNonQueryAsync();
     }
 
-    public async Task<bool> UpdateRefreshToken(RefreshToken token)
+    public async Task<int> UpdateRefreshToken(RefreshToken token)
     {
         return await new SqlQuery(updateTokenCommand, connectionString)
             .AddParameters(
@@ -29,7 +29,7 @@ public partial class TokenStorage : ITokenStorage
                 ("@aIsRevoked", token.IsRevoked),
                 ("@aCreateAt", token.CreatedAt),
                 ("@aReplacedByToken", token.ReplacedByToken))
-            .ExecuteNonQueryAsync() > 0;
+            .ExecuteNonQueryAsync() ;
     }
 
     public async Task<RefreshToken?> SelectRefreshTokenByToken(string token)

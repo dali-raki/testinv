@@ -10,22 +10,28 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddHttpClient("RefreshClient", client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5000/");
-});
 
-builder.Services.AddScoped<CookieManager>();
+builder.Services.AddTransient<CookieIncludeHandler>();
+builder.Services.AddTransient<CookieManager>();
+
+builder.Services.AddHttpClient("PlainClient", client =>
+    client.BaseAddress = new Uri("http://localhost:5000/"))
+    .AddHttpMessageHandler<CookieIncludeHandler>();
+
+builder.Services.AddHttpClient("RefreshClient", client =>
+    client.BaseAddress = new Uri("http://localhost:5000/"))
+    .AddHttpMessageHandler<CookieIncludeHandler>();
+
+builder.Services.AddHttpClient("MainClient", client =>
+    client.BaseAddress = new Uri("http://localhost:5000/"))
+    .AddHttpMessageHandler<CookieManager>();
 
 builder.Services.AddScoped(sp =>
-{
-    var handler = sp.GetRequiredService<CookieManager>();
-    handler.InnerHandler = new HttpClientHandler();
-    return new HttpClient(handler)
-    {
-        BaseAddress = new Uri("http://localhost:5000/")
-    };
-});
-builder.Services.AddScoped<AuthenticationStateProvider, CookieAuthenticationStateProvider>();
+    sp.GetRequiredService<IHttpClientFactory>()
+      .CreateClient("MainClient"));
+builder.Services.AddScoped<CookieAuthenticationStateProvider>();
+
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<CookieAuthenticationStateProvider>());
 
 await builder.Build().RunAsync();

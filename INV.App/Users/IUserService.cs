@@ -1,4 +1,7 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿using Ids.Shared.ErrorHandling;
+using INV.Domain.Users;
+
+namespace INV.App.Users;
 
 public interface IUserService
 {

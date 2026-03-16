@@ -1,8 +1,7 @@
-using System.Net.Http.Json;
-using System.Security.Claims;
 using INV.App.Users;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Components.WebAssembly.Http;
+using System.Net.Http.Json;
+using System.Security.Claims;
 
 namespace INV.Client.Authentication;
 
@@ -12,53 +11,68 @@ public class CookieAuthenticationStateProvider(HttpClient httpClient)
     private static readonly AuthenticationState Anonymous =
         new(new ClaimsPrincipal(new ClaimsIdentity()));
 
+    private bool _isAuthenticated = false;
+
+    private record CheckResponse(bool HasRefresh);
+
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
-        try
-        {
-            var userResponse = await httpClient.GetFromJsonAsync<UserInfo>("api/Auth/user");
-
-            if (userResponse == null || !userResponse.IsAuthenticated)
-                return Anonymous;
-
-            return BuildAuthState(userResponse.UserName!, userResponse.Role!);
-        }
-        catch
-        {
+        if (!_isAuthenticated)
             return Anonymous;
-        }
-    }
 
-    public async Task<bool> TryRefreshAsync()
-    {
         try
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "api/Auth/refresh");
-            request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+            var checkResponse = await httpClient.GetAsync("api/Auth/check");
+            if (!checkResponse.IsSuccessStatusCode)
+            {
+                _isAuthenticated = false;
+                return Anonymous;
+            }
 
-            var response = await httpClient.SendAsync(request);
-            return response.IsSuccessStatusCode;
+            var checkResult = await checkResponse.Content
+                .ReadFromJsonAsync<CheckResponse>();
+
+            if (checkResult == null || !checkResult.HasRefresh)
+            {
+                _isAuthenticated = false;
+                return Anonymous;
+            }
+
+            var response = await httpClient.GetAsync("api/Auth/user");
+            if (!response.IsSuccessStatusCode)
+            {
+                _isAuthenticated = false;
+                return Anonymous;
+            }
+
+            var userResponse = await response.Content.ReadFromJsonAsync<object>();
+
+            return BuildAuthState("", "");
         }
         catch
         {
-            return false;
+            _isAuthenticated = false;
+            return Anonymous;
         }
     }
 
     public void MarkUserAsAuthenticated(string userName, string role)
     {
-        var authState = BuildAuthState(userName, role);
-        NotifyAuthenticationStateChanged(Task.FromResult(authState));
+        _isAuthenticated = true;
+        NotifyAuthenticationStateChanged(
+            Task.FromResult(BuildAuthState(userName, role)));
     }
 
     public async Task NotifyUserAuthentication()
     {
+        _isAuthenticated = true;
         var authState = await GetAuthenticationStateAsync();
         NotifyAuthenticationStateChanged(Task.FromResult(authState));
     }
 
     public void MarkUserAsLoggedOut()
     {
+        _isAuthenticated = false;
         NotifyAuthenticationStateChanged(Task.FromResult(Anonymous));
     }
 

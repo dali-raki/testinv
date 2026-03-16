@@ -1,14 +1,12 @@
 ﻿namespace INV.Domain.Users;
 
-public class User
+public sealed class User : IUser
 {
-    public Guid Id { get; set; }
-    public string? Email { get; set; }
-    public string? FullName { get; set; }
-    public string? Function { get; set; }
-    public string? Departement { get; set; }
-    public string? PhoneNumber { get; set; }
-    public string? Password { get; set; }
-    public DateTime CreateAt { get; set; }
-    public Guid CreatedBy { get; set; }
+    public Guid Id { get; init; }
+    public string Email { get; init; }
+    public UserProfile Profile { get; init; }
+    public int LoginAttempts { get; set; }
+    public bool PasswordChanged { get; set; }
+    public DateTime CreationDate { get; set; }
+    public UserStatus Status { get; set; }
 }

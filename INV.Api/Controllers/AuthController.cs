@@ -22,34 +22,44 @@ public class AuthController(
     [AllowAnonymous]
     public async Task<IActionResult> Login(UserRequest request)
     {
-        var user = new User
+        try
         {
-            Id = Guid.Parse("7446EF1A-3755-444D-AD19-E04E045CE176"),
-            FullName = "red",
-            Email = "red@gmail.com"
-        };
+            var user = new User
+            {
+                Id = Guid.Parse("7446EF1A-3755-444D-AD19-E04E045CE176"),
+                Email = "red@gmail.com"
+            };
 
-        var resultToken = tokenService.GenerateAccessToken(user);
+            var AccessToken = tokenService.GenerateAccessToken(user);
+            var RefreshToken = tokenService.GenerateRefreshToken();
 
-        SetAuthCookies(resultToken.AccessToken, resultToken.RefreshToken);
+            setAuthCookies(AccessToken, RefreshToken);
 
-        var tokenEntity = new RefreshToken
+            var tokenEntity = new RefreshToken
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                Token = RefreshToken,
+                ExpiryDate = DateTime.Now.AddMinutes(30),
+                IsRevoked = false,
+                CreatedAt = DateTime.Now
+            };
+            var insertedRow = await tokenStorage.InsertRefreshToken(tokenEntity);
+
+            return insertedRow == 0
+                ? BadRequest()
+                : Ok(new UserResponse
+                {
+                    Token = AccessToken,
+                    RefreshToken = RefreshToken,
+                    Message = "Login successfully"
+                });
+
+        }
+        catch (Exception ex)
         {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            Token = resultToken.RefreshToken,
-            ExpiryDate = DateTime.Now.AddMinutes(30),
-            IsRevoked = false,
-            CreatedAt = DateTime.Now
-        };
-        await tokenStorage.InsertRefreshToken(tokenEntity);
-
-        return Ok(new UserResponse
-        {
-            Token = resultToken.AccessToken,
-            RefreshToken = resultToken.RefreshToken,
-            Message = "Login successfully"
-        });
+            return Problem(ex.Message);
+        }
     }
 
     [HttpPost("refresh")]
@@ -71,21 +81,21 @@ public class AuthController(
         var user = new User
         {
             Id = Guid.Parse("7446EF1A-3755-444D-AD19-E04E045CE176"),
-            FullName = "red",
             Email = "red@gmail.com"
         };
-        var newTokens = tokenService.GenerateAccessToken(user);
-        SetAuthCookies(newTokens.AccessToken, newTokens.RefreshToken);
+        var AccessToken = tokenService.GenerateAccessToken(user);
+        var RefreshToken = tokenService.GenerateRefreshToken();
+        setAuthCookies(AccessToken, RefreshToken);
 
         existing.IsRevoked = true;
-        existing.ReplacedByToken = newTokens.RefreshToken;
+        existing.ReplacedByToken = RefreshToken;
         await tokenStorage.UpdateRefreshToken(existing);
 
         var newRefreshToken = new RefreshToken
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            Token = newTokens.RefreshToken,
+            Token = RefreshToken,
             ExpiryDate = DateTime.Now.AddMinutes(30),
             IsRevoked = false,
             CreatedAt = DateTime.Now
@@ -94,22 +104,22 @@ public class AuthController(
 
         return Ok(new UserResponse
         {
-            Token = newTokens.AccessToken,
-            RefreshToken = newTokens.RefreshToken,
+            Token = AccessToken,
+            RefreshToken = RefreshToken,
             Message = "Create "
         });
     }
-    [Authorize]
-    [HttpGet("user")]
+  
+    [HttpGet("user"), Authorize]
     public IActionResult GetCurrentUser()
     {
         if (!User.Identity!.IsAuthenticated)
-            return Ok(new UserInfo { IsAuthenticated = false });
+            return Ok(new { IsAuthenticated = false });
 
         var userName = User.Identity.Name ?? string.Empty;
         var role = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value ?? string.Empty;
 
-        return Ok(new UserInfo
+        return Ok(new 
         {
             IsAuthenticated = true,
             UserName = userName,
@@ -121,18 +131,24 @@ public class AuthController(
     {
         Response.Cookies.Delete("access_token");
         Response.Cookies.Delete("refresh_token");
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();
     }
 
-    private void SetAuthCookies(string accessToken, string refreshToken)
+    [HttpGet("check")]
+    public IActionResult Check()
+    {
+        bool hasRefresh = Request.Cookies.ContainsKey("refresh_token");
+        return Ok(new { hasRefresh });
+    }
+
+    private void setAuthCookies(string accessToken, string refreshToken)
     {
         var options = new CookieOptions
         {
             HttpOnly = true,
             Secure = false,
             SameSite = SameSiteMode.Lax,
-            Expires = DateTime.Now.AddMinutes(35)
+            Expires = DateTime.Now.AddMinutes(1)
         };
 
         Response.Cookies.Append("access_token", accessToken, options);

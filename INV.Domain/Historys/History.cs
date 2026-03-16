@@ -1,4 +1,4 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿namespace INV.Domain.Historys;
 
 public sealed class History : IHistory
 {

@@ -3,7 +3,7 @@ namespace INV.Repositorie.Tokens;
 
 public interface ITokenStorage
 {
-    Task<bool> InsertRefreshToken(RefreshToken token);
+    Task<int> InsertRefreshToken(RefreshToken token);
     Task<RefreshToken?> SelectRefreshTokenByToken(string token);
-    Task<bool> UpdateRefreshToken(RefreshToken token);
+    Task<int> UpdateRefreshToken(RefreshToken token);
 }

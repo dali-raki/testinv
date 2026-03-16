@@ -1,4 +1,4 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿namespace INV.Domain.Users;
 
 public sealed class UserInfo
 {
@@ -9,7 +9,7 @@ public sealed class UserInfo
     public DateTime CreationDate { get; init; }
     public UserStatus Status { get; init; }
 
-    internal UserInfo(
+    public UserInfo(
         Guid id,
         string email,
         UserProfile profile,

@@ -34,16 +34,12 @@
         }
         else
         {
-            errorMessage = "Invalid login attempt.";
+            errorMessage = "";
         }
     }
 
     private async Task getUserInfo()
     {
-        var response = await Http.GetAsync("api/Auth/user");
-        if (response.IsSuccessStatusCode)
-        {
-             var result = await response.Content.ReadFromJsonAsync<UserInfo>();
-        }
     }
+
 }

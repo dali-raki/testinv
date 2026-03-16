@@ -1,4 +1,7 @@
-﻿namespace INV.Api.CodeTemplate;
+﻿using Ids.Shared.ErrorHandling;
+using INV.Domain.Historys;
+
+namespace INV.App.Historys;
 
 public interface IHistoryService
 {
